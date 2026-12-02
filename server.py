@@ -16,6 +16,8 @@ _MCP_API_KEY = os.environ.get("MCP_API_KEY", "")
 mcp = FastMCP(
     name="catalogo-bioquimica",
     host="0.0.0.0",
+    stateless_http=True,
+    json_response=True,
     instructions="""
     Servidor MCP del catálogo de productos de Bioquímica CL.
 
@@ -175,7 +177,13 @@ async def _health(request: Request) -> PlainTextResponse:
 if __name__ == "__main__":
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
 
-    if transport == "sse":
+    if transport in ("http", "streamable-http"):
+        port = int(os.environ.get("PORT", 8000))
+        # Usar la app de MCP como base (su lifespan inicia el session manager).
+        http_app = mcp.streamable_http_app()
+        http_app.router.routes.append(Route("/health", _health))
+        uvicorn.run(_AuthMiddleware(http_app), host="0.0.0.0", port=port)
+    elif transport == "sse":
         port = int(os.environ.get("PORT", 8000))
         starlette_app = Starlette(routes=[Route("/health", _health)])
         starlette_app.mount("/", mcp.sse_app())

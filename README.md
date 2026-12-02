@@ -90,8 +90,8 @@ PORT=8000
 | `CATALOG_API_KEY` | API key para el endpoint | — |
 | `CACHE_TTL_SECONDS` | Tiempo de vida del caché en memoria | `900` |
 | `MCP_API_KEY` | Clave para proteger el servidor MCP remoto | sin auth |
-| `MCP_TRANSPORT` | `stdio` (local) o `sse` (remoto) | `stdio` |
-| `PORT` | Puerto del servidor SSE | `8000` |
+| `MCP_TRANSPORT` | `stdio` (local) o `streamable-http` (remoto; `sse` descontinuado) | `stdio` |
+| `PORT` | Puerto del servidor HTTP | `8000` |
 
 ---
 
@@ -145,14 +145,14 @@ git push -u origin main
 | `CATALOG_API_URL` | URL de Integraciones-BQ |
 | `CATALOG_API_KEY` | API key del catálogo |
 | `MCP_API_KEY` | Clave secreta (generar con `openssl rand -hex 32`) |
-| `MCP_TRANSPORT` | `sse` |
+| `MCP_TRANSPORT` | `streamable-http` |
 
 4. Health check path: `/health`
 
 ### 3. URL resultante
 
 ```
-https://TU-APP.ondigitalocean.app/sse
+https://TU-APP.ondigitalocean.app/mcp
 ```
 
 ---
@@ -165,7 +165,7 @@ Settings → Developer → MCP Servers → Add:
 
 ```json
 {
-  "url": "https://TU-APP.ondigitalocean.app/sse",
+  "url": "https://TU-APP.ondigitalocean.app/mcp",
   "headers": {
     "Authorization": "Bearer TU_MCP_API_KEY"
   }
@@ -175,6 +175,21 @@ Settings → Developer → MCP Servers → Add:
 ### Web (claude.ai)
 
 Settings → Integrations → Add MCP Server → misma URL y header.
+
+---
+
+## Autenticación por API key (Streamable HTTP)
+
+Endpoint: `https://TU-APP.ondigitalocean.app/mcp`. La key se acepta de dos formas:
+
+- Header: `Authorization: Bearer TU_MCP_API_KEY`
+- Query: `https://TU-APP.ondigitalocean.app/mcp?api_key=TU_MCP_API_KEY` (para conectores que no permiten headers personalizados)
+
+Claude Code:
+
+```bash
+claude mcp add --transport http catalogo-bioquimica https://TU-APP.ondigitalocean.app/mcp --header "Authorization: Bearer TU_MCP_API_KEY"
+```
 
 ---
 

@@ -8,7 +8,7 @@ COPY server.py .
 
 RUN pip install --no-cache-dir .
 
-ENV MCP_TRANSPORT=sse
+ENV MCP_TRANSPORT=streamable-http
 ENV PORT=8000
 
 EXPOSE 8000
